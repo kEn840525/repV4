@@ -12,7 +12,6 @@ if type(Options) ~= "table" then
 end
 
 -- ── executor 호환 유틸 ──────────────────────────────────────────
--- aerov4 main.lua: queue_on_teleport / isfile / cloneref fallback
 local function getWait()
     if task and task.wait then
         return task.wait
@@ -56,9 +55,8 @@ local function fileExists(path)
     return ok and result ~= nil and result ~= ""
 end
 
--- repvape init.lua: package.path 등록. 표준 Lua require를 쓰는
--- executor에서는 이 경로가 유효하다. Luau require는 별개로
--- customRequire가 담당한다.
+-- 표준 Lua require를 쓰는 executor용 package.path 등록.
+-- Luau require는 로컬 파일을 찾지 못하므로 customRequire가 담당.
 if package and package.path then
     package.path = table.concat({
         Directory .. "/?.lua",
@@ -119,8 +117,6 @@ local function customRequire(name)
 end
 
 -- ── 프레임 양보 ─────────────────────────────────────────────────
--- repvape 번들 로더의 yield 패턴. 0.6초 경과 전에는 6ms,
--- 이후에는 16ms 간격으로 양보한다.
 local startClock = clock()
 local lastYield = startClock
 
@@ -145,10 +141,9 @@ if not okContext then
     fail("context load", Context)
 end
 if type(Context) ~= "table" or type(Context.new) ~= "function" then
-    fail("context", "src.core.context must expose .new(options)")
+    fail("context", "src.core.context must expose .new(options, loader)")
 end
-local ctx = Context.new(Options)
-ctx.require = customRequire
+local ctx = Context.new(Options, customRequire)
 
 -- ── 2. 게임 어댑터 (fallback 포함) ──────────────────────────────
 bundlePause()
