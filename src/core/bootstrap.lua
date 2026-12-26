@@ -55,8 +55,6 @@ local function fileExists(path)
     return ok and result ~= nil and result ~= ""
 end
 
--- 표준 Lua require를 쓰는 executor용 package.path 등록.
--- Luau require는 로컬 파일을 찾지 못하므로 customRequire가 담당.
 if package and package.path then
     package.path = table.concat({
         Directory .. "/?.lua",
@@ -68,7 +66,6 @@ if package and package.path then
 end
 
 -- ── customRequire ───────────────────────────────────────────────
--- "src.core.context" -> RepV4/src/core/context.lua
 local moduleCache = {}
 
 local function resolveModulePath(name)
@@ -153,14 +150,15 @@ if not okGames then
 end
 if type(GameRegistry) ~= "table"
     or type(GameRegistry.getAdapter) ~= "function" then
-    fail("games.registry", "missing getAdapter()")
+    fail("games.registry", "missing getAdapter(ctx)")
 end
-local okAdapter, adapter = pcall(GameRegistry.getAdapter)
+-- ctx를 넘긴다: registry가 manifest/adapter를 ctx.require로 로드한다.
+local okAdapter, adapter = pcall(GameRegistry.getAdapter, ctx)
 if not okAdapter then
     fail("games.registry.getAdapter", adapter)
 end
 if type(adapter) ~= "table" then
-    fail("adapter", "getAdapter() returned non-table")
+    fail("adapter", "getAdapter(ctx) returned non-table")
 end
 ctx.adapter = adapter
 ctx.env = adapter.env or {}
