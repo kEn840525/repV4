@@ -1,7 +1,7 @@
 --!nocheck
 -- RepV4 init.lua — repvape 패턴 기반.
 -- commits API -> SHA -> tree API -> 변경 파일만 raw(SHA 경로)로 다운로드.
--- commit.txt가 최신이면 API 호출 2번 외에는 아무것도 안 한다.
+-- 프로필 보호: profiles/default.json만 레포에서 갱신. 사용자 프로필은 로컬 전용.
 
 if not game:IsLoaded() then game.Loaded:Wait() end
 
@@ -44,7 +44,6 @@ local function DownloadFile(commit, repoPath, relPath)
     return false
 end
 
--- RepV4 루트 폴더. src/ 아래 카테고리 폴더는 EnsureFolders가 파일 경로에서 생성.
 for _, folder in ipairs({
     Directory,
     Directory .. "/src",
@@ -98,10 +97,12 @@ if not (shared.VapeDeveloper or shared.RepDeveloper or shared.repv4dev) then
                     if item.type ~= "blob" or type(item.path) ~= "string" then
                         continue
                     end
+                    -- 프로필 보호: default.json만 레포에서 갱신.
+                    -- 사용자 프로필(main.json 등)은 로컬 전용으로 남긴다.
                     local wanted = item.path == "main.lua"
                         or item.path:find("^src/") ~= nil
                         or item.path:find("^assets/") ~= nil
-                        or item.path:find("^profiles/") ~= nil
+                        or item.path == "profiles/default.json"
                     if not wanted then
                         continue
                     end
