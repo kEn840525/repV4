@@ -1,0 +1,15 @@
+name: Validate
+on:
+  push:
+  pull_request:
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check entry points
+        run: |
+          test -f loader.lua
+          test -f init.lua
+          test -f main.lua
+          test -f src/core/bootstrap.lua
