@@ -17,10 +17,27 @@ if shared.vape then
     shared.vape = nil
 end
 
+-- executor별 queue_on_teleport 후보 탐색
+local function getQueue()
+    local candidates = {
+        queue_on_teleport,
+        queueonteleport,
+        queue_on_rejoin,
+        queue_on_join,
+        queueteleport,
+        syn and syn.queue_on_teleport,
+        fluxus and fluxus.queue_on_teleport,
+    }
+    for _, fn in ipairs(candidates) do
+        if type(fn) == "function" then
+            return fn
+        end
+    end
+    return nil
+end
+
 -- 텔레포트 재주입 (repvape: queue_on_teleport)
-local Queue = queue_on_teleport
-    or queueonteleport
-    or (syn and syn.queue_on_teleport)
+local Queue = getQueue()
 if Queue and not shared.RepV4TeleportQueued then
     shared.RepV4TeleportQueued = true
     local Source = 'game:HttpGet("https://raw.githubusercontent.com/kEn840525/repV4/main/init.lua", true)'
